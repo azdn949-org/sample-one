@@ -44,6 +44,9 @@ stage('Save Git Commit') {
     }
 }
 
+
+
+
         stage('Deploy to Dev') {
             when {
                 changeRequest target: 'main'
@@ -56,6 +59,18 @@ stage('Save Git Commit') {
                 }
             }
         }
+
+stage('Update GitOps Repo') {
+    when {
+        changeRequest target: 'main'
+    }
+    steps {
+        sh '''
+            COMMIT_HASH=$(cat commit.txt)
+            echo "Commit hash is: $COMMIT_HASH"
+        '''
+    }
+}
       
         stage('Deploy to Prod') {
             when {

@@ -13,6 +13,8 @@ pipeline {
             steps {
                 echo "Deploying ${env.BRANCH_NAME} to Development/Preview environment..."
                 // Add feature-specific steps here
+                safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
+                echo "Deploying ${safeBranch}
             }
         }
 
@@ -25,6 +27,8 @@ pipeline {
             steps {
                 echo "Validating PR #${env.CHANGE_ID} from branch: ${env.CHANGE_BRANCH}"
                 // Add PR checks here (e.g., SonarQube scan, Trivy security scan)
+                safeBranch1 = env.BRANCH_NAME.replaceAll('/', '-')
+                echo "Deploying ${safeBranch1}
             }
         }
       
@@ -36,6 +40,8 @@ pipeline {
             steps {
                 echo "Deploying ${env.BRANCH_NAME} to Production..."
                 // Add your production deployment commands here
+                safeBranch2 = env.BRANCH_NAME.replaceAll('/', '-')
+                echo "Deploying ${safeBranch2}
             }
         }
     }

@@ -11,12 +11,13 @@ pipeline {
         stage('Feature Branch Action') {
             steps {
                 echo "Deploying ${env.BRANCH_NAME} to Development/Preview environment..."
-                script {
-                    def safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
-                    //echo "Deploying ${safeBranch}"
-                }
+                // script {
+                //     def safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
+                //     //echo "Deploying ${safeBranch}"
+                // }
 
                 sh '''
+                safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
                 echo "Deploying ${safeBranch}"
                 '''
                 

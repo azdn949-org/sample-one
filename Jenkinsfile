@@ -17,7 +17,7 @@ pipeline {
                 // }
                script {
                 sh '''
-                safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
+                def safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
                 echo "Deploying ${safeBranch}"
                 '''
                }

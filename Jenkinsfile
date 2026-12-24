@@ -13,8 +13,13 @@ pipeline {
                 echo "Deploying ${env.BRANCH_NAME} to Development/Preview environment..."
                 script {
                     def safeBranch = env.BRANCH_NAME.replaceAll('/', '-')
-                    echo "Deploying ${safeBranch}"
+                    //echo "Deploying ${safeBranch}"
                 }
+
+                sh '''
+                echo "Deploying ${safeBranch}"
+                '''
+                
             }
         }
 

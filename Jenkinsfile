@@ -20,8 +20,7 @@ pipeline {
         stage('Deploy to Dev') {
             when {
                 // Runs only on Pull Requests targeting 'main'
-                // changeRequest target: 'main'
-                changeRequest()
+                changeRequest target: 'main'
             }
             steps {
                 echo "Validating PR #${env.CHANGE_ID} from branch: ${env.CHANGE_BRANCH}"

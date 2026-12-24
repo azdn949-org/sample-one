@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+  environment {
+     GITHUB_TOKEN = credentials('github-token')
+
+  }
+
     stages {
         stage('Build & Test') {
             steps {
@@ -24,25 +29,25 @@ pipeline {
             }
         }
 
-stage('Save Git Commit') {
-    when {
-        anyOf {
-            branch 'feature/*'
-            changeRequest target: 'main'
+       stage('Save Git Commit') {
+            when {
+                anyOf {
+                    branch 'feature/*'
+                    changeRequest target: 'main'
+                }
+            }
+            steps {
+                script {
+                    if (env.CHANGE_BRANCH) {
+                        sh 'git fetch origin "$CHANGE_BRANCH"'
+                        env.COMMIT_HASH = sh(script: 'git rev-parse FETCH_HEAD', returnStdout: true).trim()
+                    } else {
+                        env.COMMIT_HASH = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                    }
+                }
+                echo "Saved COMMIT_HASH: ${env.COMMIT_HASH}"
+            }
         }
-    }
-    steps {
-        sh '''
-            if [ -n "$CHANGE_BRANCH" ]; then
-                git fetch origin "$CHANGE_BRANCH"
-                git rev-parse FETCH_HEAD > commit.txt
-            else
-                git rev-parse HEAD > commit.txt
-            fi
-            cat commit.txt
-        '''
-    }
-}
 
 
 
@@ -65,12 +70,22 @@ stage('Update GitOps Repo') {
         changeRequest target: 'main'
     }
     steps {
-        sh '''
-            COMMIT_HASH=$(cat commit.txt)
-            echo "Commit hash is: $COMMIT_HASH"
-        '''
+        withCredentials([string(credentialsId: 'github-token', variable: 'GITHUB_TOKEN')]) {
+            dir('gitops') {
+                // 1. Clone the GitOps repository into a clean subfolder
+                git branch: 'main',
+                    url: 'https://github.com/azdn949-org/sample-two.git'
+
+                // 2. Create a new branch, update deployment.yml with $COMMIT_HASH, and push
+                sh '''
+                    echo "Updating deployment.yml with commit hash: $COMMIT_HASH"
+
+                '''
+            }
+        }
     }
 }
+
       
         stage('Deploy to Prod') {
             when {

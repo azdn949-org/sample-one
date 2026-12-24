@@ -24,6 +24,28 @@ pipeline {
             }
         }
 
+        stage('Save Git Commit') {
+    when {
+        anyOf {
+            branch 'feature/*'
+            changeRequest target: 'main'
+        }
+    }
+    steps {
+        sh '''
+            if [ -n "$CHANGE_BRANCH" ]; then
+                # On a PR build: get the actual feature branch commit hash, not the PR merge commit
+                git fetch origin "$CHANGE_BRANCH"
+                git rev-parse "origin/$CHANGE_BRANCH" > commit.txt
+            else
+                # On a normal feature branch build: get HEAD commit hash
+                git rev-parse HEAD > commit.txt
+            fi
+            cat commit.txt
+        '''
+    }
+} // stage end - Save Git Commit
+
         stage('Deploy to Dev') {
             when {
                 changeRequest target: 'main'
